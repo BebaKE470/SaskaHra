@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <title>Angličtina – hra</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f4f4f4;
+    }
+    #game {
+      max-width: 600px;
+      margin: 40px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    img {
+      max-width: 100%;
+      height: 200px;
+      object-fit: contain;
+      margin-bottom: 20px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    button.option {
+      padding: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      background: #eee;
+    }
+    button.option:hover {
+      background: #ddd;
+    }
+    #nextBtn {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 6px;
+      border: none;
+      background: #007bff;
+      color: white;
+      display: none;
+    }
+    #result {
+      font-size: 20px;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+    #celebration {
+      margin-top: 20px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <h1>Učenie angličtiny</h1>
+    <div id="questionArea">
+      <p id="counter"></p>
+      <img id="image" src="" alt="obrázok">
+      <div class="options" id="options"></div>
+    </div>
+    <button id="nextBtn">Ďalší obrázok</button>
+    <div id="result"></div>
+    <div id="celebration">
+      <h2>Skvelá práca!</h2>
+      <img src="giphy.gif" alt="oslava">
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        image: "images/apple.png",
+        correct: "apple",
+        options: ["apple", "banana", "car"]
+      },
+      {
+        image: "images/dog.png",
+        correct: "dog",
+        options: ["cat", "dog", "bird"]
+      },
+      {
+        image: "images/car.png",
+        correct: "car",
+        options: ["train", "plane", "car"]
+      },
+      {
+        image: "images/house.png",
+        correct: "house",
+        options: ["tree", "house", "school"]
+      },
+      {
+        image: "images/book.png",
+        correct: "book",
+        options: ["pen", "book", "chair"]
+      },
+      {
+        image: "images/chair.png",
+        correct: "chair",
+        options: ["table", "chair", "bed"]
+      },
+      {
+        image: "images/sun.png",
+        correct: "sun",
+        options: ["moon", "star", "sun"]
+      },
+      {
+        image: "images/cat.png",
+        correct: "cat",
+        options: ["dog", "cat", "mouse"]
+      },
+      {
+        image: "images/ball.png",
+        correct: "ball",
+        options: ["ball", "doll", "bike"]
+      },
+      {
+        image: "images/tree.png",
+        correct: "tree",
+        options: ["flower", "tree", "grass"]
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let answered = false;
+
+    const imageEl = document.getElementById("image");
+    const optionsEl = document.getElementById("options");
+    const counterEl = document.getElementById("counter");
+    const nextBtn = document.getElementById("nextBtn");
+    const resultEl = document.getElementById("result");
+    const celebrationEl = document.getElementById("celebration");
+
+    function loadQuestion() {
+      answered = false;
+      nextBtn.style.display = "none";
+      resultEl.textContent = "";
+      const q = questions[current];
+      imageEl.src = q.image;
+      counterEl.textContent = `Slovíčko ${current + 1} z ${questions.length}`;
+      optionsEl.innerHTML = "";
+
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+
+      shuffled.forEach(optionText => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = optionText;
+        btn.onclick = () => selectAnswer(optionText);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(answer) {
+      if (answered) return;
+      answered = true;
+      const q = questions[current];
+      const buttons = document.querySelectorAll("button.option");
+
+      buttons.forEach(btn => {
+        if (btn.textContent === q.correct) {
+          btn.style.backgroundColor = "#8bc34a";
+        } else if (btn.textContent === answer) {
+          btn.style.backgroundColor = "#f44336";
+        }
+        btn.disabled = true;
+      });
+
+      if (answer === q.correct) {
+        score++;
+      }
+
+      if (current < questions.length - 1) {
+        nextBtn.textContent = "Ďalší obrázok";
+        nextBtn.style.display = "inline-block";
+      } else {
+        nextBtn.textContent = "Zobraziť výsledok";
+        nextBtn.style.display = "inline-block";
+      }
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (current < questions.length - 1) {
+        current++;
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    function showResult() {
+      document.getElementById("questionArea").style.display = "none";
+      nextBtn.style.display = "none";
+      resultEl.textContent = `Tvoj výsledok: ${score} z ${questions.length}`;
+      celebrationEl.style.display = "block";
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
